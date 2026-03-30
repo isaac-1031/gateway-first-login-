@@ -1,0 +1,45 @@
+-- Table uusgej bui heseg
+
+CREATE TABLE Movie (movieID CHAR(8), title CHAR(40), year1 YEAR, director CHAR(40));
+CREATE TABLE Reviewer (reviewerID CHAR(8), rName CHAR(40), rEmail CHAR(40), rPass CHAR(20), rDate DATE);
+CREATE TABLE Viewer (movieID CHAR(8), reviewerID CHAR(8), vDate DATE);
+CREATE TABLE Comments (movieID CHAR(8), reviewerID CHAR(8), vDate DATE, comm CHAR(40));
+CREATE TABLE Rating (movieID CHAR(8), reviewerID CHAR(8), stars INT, ratingDate DATE);
+
+-- Turshiltiin jishee ogogdol oruulj bui heseg
+
+INSERT INTO Movie VALUES
+('M101', 'Star Wars', '1977', 'George Lucas'),
+('M102', 'Titanic', '1997', 'James Cameron'),
+('M103', 'Snow White', '1937', NULL),
+('M104', 'Avatar', '2009', 'James Cameron'),
+('M105', 'Raiders of the Lost Ark', '1981', 'Steven Spielberg');
+
+INSERT INTO Reviewer VALUES
+('R101', 'Sarah Martinez', 'sarah101@gmail.com', '12345678', '2020-02-21'),
+('R102', 'Daniel Lewis', 'daniel.l@yahoo.com', 'daniel123', '2020-01-03'),
+('R103', 'Brittany Harris', 'brit.har@gmail.com', 'brittany555', '2020-02-11'),
+('R104', 'Mike Anderson', 'm.anderson555@gmail.com', '0000', '2020-03-08'),
+('R105', 'Chris Jackson', 'j.chris3@gmail.com', 'chris911', '2020-03-15');
+
+INSERT INTO Viewer VALUES
+('M101', 'R103', '2020-02-25'),
+('M102', 'R101', '2020-03-02'),
+('M103', 'R102', '2020-03-14'),
+('M104', 'R105', '2020-03-28'),
+('M102', 'R104', '2020-04-22');
+
+INSERT INTO Comments VALUES
+('M104', 'R105', '2020-03-28', 'Nice!'),
+('M102', 'R104', '2020-04-22', 'Hello');
+
+INSERT INTO Rating VALUES
+('M101', 'R101', 2, '2020-05-22'),
+('M101', 'R101', 4, '2020-05-27'),
+('M102', 'R103', 4, NULL),
+('M103', 'R103', 2, '2020-05-20'),
+('M103', 'R104', 4, '2020-05-12'),
+('M103', 'R101', 3, '2020-05-09'),
+('M105', 'R103', 3, '2020-05-27'),
+('M105', 'R104', 2, '2020-05-22'),
+('M105', 'R103', 4, NULL);

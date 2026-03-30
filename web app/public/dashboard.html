@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Dashboard — Gateway IEC</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { min-height: 100%; font-family: 'Outfit', sans-serif; background: #07101f; color: #fff; }
+
+    .topbar { position: sticky; top: 0; z-index: 100; height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 44px; background: rgba(7,16,31,0.97); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .logo { font-size: 18px; font-weight: 800; color: #fff; }
+    .logo span { color: #60a5fa; }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .pill { padding: 5px 14px; border-radius: 99px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; background: rgba(96,165,250,0.12); border: 1px solid rgba(96,165,250,0.30); color: #60a5fa; }
+    .btn-out { padding: 8px 20px; border-radius: 99px; cursor: pointer; font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 600; background: rgba(239,68,68,0.10); border: 1.5px solid rgba(239,68,68,0.35); color: #f87171; transition: background 0.2s; }
+    .btn-out:hover { background: rgba(239,68,68,0.22); }
+
+    .wrap { display: flex; min-height: calc(100vh - 64px); }
+
+    .sidebar { width: 220px; flex-shrink: 0; background: rgba(255,255,255,0.025); border-right: 1px solid rgba(255,255,255,0.06); padding: 24px 14px; display: flex; flex-direction: column; gap: 4px; }
+    .sidebar-label { font-size: 10px; font-weight: 700; letter-spacing: 1px; color: rgba(255,255,255,0.22); text-transform: uppercase; margin: 14px 8px 6px; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px; font-size: 13.5px; font-weight: 500; color: rgba(255,255,255,0.52); cursor: pointer; border: none; background: none; width: 100%; text-align: left; transition: background 0.15s, color 0.15s; }
+    .nav-item:hover { background: rgba(255,255,255,0.06); color: #fff; }
+    .nav-item.active { background: rgba(96,165,250,0.14); color: #60a5fa; font-weight: 600; }
+    .nav-item .icon { font-size: 15px; width: 20px; text-align: center; }
+    .nav-count { margin-left: auto; font-size: 11px; font-weight: 700; background: rgba(96,165,250,0.18); color: #60a5fa; padding: 2px 8px; border-radius: 99px; min-width: 24px; text-align: center; }
+
+    .content { flex: 1; padding: 30px 38px; overflow-x: hidden; }
+    .section { display: none; animation: fadeUp 0.28s ease; }
+    .section.show { display: block; }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+    .sec-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 16px; }
+    .sec-title { font-size: 21px; font-weight: 700; color: #fff; }
+    .sec-title small { display: block; font-size: 12px; font-weight: 400; color: rgba(255,255,255,0.32); margin-top: 2px; }
+    .total-badge { padding: 5px 16px; border-radius: 99px; background: rgba(96,165,250,0.10); border: 1px solid rgba(96,165,250,0.22); font-size: 12.5px; font-weight: 600; color: #60a5fa; }
+
+    /* TOOLBAR */
+    .toolbar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
+    .search-wrap { flex: 1; min-width: 220px; position: relative; }
+    .search-wrap input { width: 100%; padding: 10px 14px 10px 40px; background: rgba(255,255,255,0.06); border: 1.5px solid rgba(255,255,255,0.10); border-radius: 9px; font-family: 'Outfit', sans-serif; font-size: 13.5px; color: #fff; outline: none; transition: border-color 0.2s, background 0.2s; }
+    .search-wrap input:focus { border-color: rgba(96,165,250,0.45); background: rgba(255,255,255,0.09); }
+    .search-wrap input::placeholder { color: rgba(255,255,255,0.25); }
+    .search-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); font-size: 14px; color: rgba(255,255,255,0.28); pointer-events: none; }
+    .search-clear { position: absolute; right: 11px; top: 50%; transform: translateY(-50%); background: none; border: none; color: rgba(255,255,255,0.30); cursor: pointer; font-size: 15px; padding: 2px; display: none; }
+    .search-clear:hover { color: #fff; }
+    .btn-add { padding: 10px 18px; border-radius: 9px; cursor: pointer; font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 600; background: rgba(96,165,250,0.15); border: 1.5px solid rgba(96,165,250,0.40); color: #60a5fa; transition: background 0.2s; white-space: nowrap; }
+    .btn-add:hover { background: rgba(96,165,250,0.28); }
+
+    /* search result info */
+    .search-info { font-size: 12px; color: rgba(255,255,255,0.35); margin-bottom: 10px; min-height: 18px; }
+    .search-info b { color: #60a5fa; }
+
+    /* TABLE */
+    .card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; overflow: hidden; }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 500px; }
+    thead tr { background: rgba(96,165,250,0.08); border-bottom: 1px solid rgba(96,165,250,0.14); }
+    thead th { padding: 12px 15px; text-align: left; font-size: 10.5px; font-weight: 700; letter-spacing: 0.9px; color: #60a5fa; text-transform: uppercase; white-space: nowrap; }
+    tbody tr { border-bottom: 1px solid rgba(255,255,255,0.04); transition: background 0.12s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(255,255,255,0.032); }
+    tbody td { padding: 11px 15px; font-size: 13px; color: rgba(255,255,255,0.76); }
+    .t-num { color: rgba(255,255,255,0.20); font-size: 11.5px; font-weight: 600; }
+    .t-id { font-family: 'Courier New', monospace; font-size: 11.5px; color: #60a5fa; font-weight: 700; }
+    .t-bold { font-weight: 600; color: #fff; }
+    .t-email { color: rgba(96,165,250,0.72); font-size: 12.5px; }
+    .t-null { color: rgba(255,255,255,0.16); font-style: italic; font-size: 12px; }
+    .stars { color: #fbbf24; font-size: 12.5px; }
+    .t-loading td { text-align: center; padding: 40px; color: rgba(255,255,255,0.22); font-size: 13.5px; }
+    .t-empty td { text-align: center; padding: 32px; color: rgba(255,255,255,0.22); font-size: 13px; }
+    .spin { display: inline-block; width: 15px; height: 15px; border: 2px solid rgba(255,255,255,0.10); border-top-color: #60a5fa; border-radius: 50%; animation: rot 0.7s linear infinite; vertical-align: middle; margin-right: 7px; }
+    @keyframes rot { to{transform:rotate(360deg)} }
+
+    /* highlight match */
+    mark { background: rgba(96,165,250,0.28); color: #fff; border-radius: 3px; padding: 0 2px; }
+
+    /* ROW BUTTONS */
+    .btn-edit { padding: 4px 11px; border-radius: 6px; cursor: pointer; font-family: 'Outfit', sans-serif; font-size: 11px; font-weight: 600; background: rgba(251,191,36,0.10); border: 1px solid rgba(251,191,36,0.32); color: #fbbf24; transition: background 0.18s; margin-right: 4px; }
+    .btn-edit:hover { background: rgba(251,191,36,0.22); }
+    .btn-del { padding: 4px 11px; border-radius: 6px; cursor: pointer; font-family: 'Outfit', sans-serif; font-size: 11px; font-weight: 600; background: rgba(239,68,68,0.09); border: 1px solid rgba(239,68,68,0.28); color: #f87171; transition: background 0.18s; }
+    .btn-del:hover { background: rgba(239,68,68,0.20); }
+
+    /* MODAL */
+    .modal-bg { display: none; position: fixed; inset: 0; z-index: 500; background: rgba(0,0,0,0.68); backdrop-filter: blur(7px); align-items: center; justify-content: center; }
+    .modal-bg.show { display: flex; }
+    .modal { background: #0d1c36; border: 1px solid rgba(96,165,250,0.22); border-radius: 16px; padding: 30px; width: 100%; max-width: 420px; animation: popIn 0.22s ease; }
+    @keyframes popIn { from{opacity:0;transform:scale(0.93)} to{opacity:1;transform:scale(1)} }
+    .modal h3 { font-size: 17px; font-weight: 700; color: #fff; margin-bottom: 20px; }
+    .form-row { margin-bottom: 13px; }
+    .form-row label { display: block; font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.40); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 5px; }
+    .form-row input { width: 100%; padding: 10px 13px; background: rgba(255,255,255,0.055); border: 1.5px solid rgba(255,255,255,0.10); border-radius: 8px; font-family: 'Outfit', sans-serif; font-size: 13.5px; color: #fff; outline: none; transition: border-color 0.2s; }
+    .form-row input:focus { border-color: rgba(96,165,250,0.52); }
+    .form-row input::placeholder { color: rgba(255,255,255,0.22); }
+    .modal-btns { display: flex; gap: 9px; margin-top: 20px; justify-content: flex-end; }
+    .btn-save { padding: 9px 22px; border-radius: 8px; cursor: pointer; font-family: 'Outfit', sans-serif; font-size: 13.5px; font-weight: 700; background: #60a5fa; border: none; color: #07101f; transition: background 0.18s; }
+    .btn-save:hover { background: #93c5fd; }
+    .btn-cancel { padding: 9px 22px; border-radius: 8px; cursor: pointer; font-family: 'Outfit', sans-serif; font-size: 13.5px; font-weight: 600; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.13); color: rgba(255,255,255,0.65); transition: background 0.18s; }
+    .btn-cancel:hover { background: rgba(255,255,255,0.12); }
+
+    /* TOAST */
+    .toast { position: fixed; bottom: 26px; right: 26px; z-index: 9999; padding: 11px 20px; border-radius: 10px; font-size: 13.5px; font-weight: 600; color: #fff; display: none; }
+    .toast.success { background: rgba(34,197,94,0.92); border: 1px solid rgba(34,197,94,0.5); }
+    .toast.error { background: rgba(239,68,68,0.92); border: 1px solid rgba(239,68,68,0.5); }
+
+    .footer { text-align: center; padding: 22px; font-size: 11.5px; color: rgba(255,255,255,0.16); }
+    @media(max-width:700px){ .topbar{padding:0 16px;} .sidebar{display:none;} .content{padding:18px 14px;} }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">Gateway<span>IEC</span></div>
+  <div class="topbar-right">
+    <span class="pill">Admin</span>
+    <button class="btn-out" onclick="logout()">Гарах</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="sidebar">
+    <div class="sidebar-label">Хүснэгтүүд</div>
+    <button class="nav-item active" onclick="showSec('movies',this)"><span class="icon">🎬</span>Кино<span class="nav-count" id="cnt-movies">—</span></button>
+    <button class="nav-item" onclick="showSec('reviewers',this)"><span class="icon">👤</span>Reviewer<span class="nav-count" id="cnt-reviewers">—</span></button>
+    <button class="nav-item" onclick="showSec('ratings',this)"><span class="icon">⭐</span>Rating<span class="nav-count" id="cnt-ratings">—</span></button>
+    <button class="nav-item" onclick="showSec('viewers',this)"><span class="icon">👁</span>Viewer<span class="nav-count" id="cnt-viewers">—</span></button>
+    <button class="nav-item" onclick="showSec('comments',this)"><span class="icon">💬</span>Comments<span class="nav-count" id="cnt-comments">—</span></button>
+  </div>
+
+  <div class="content">
+
+    <!-- MOVIES -->
+    <div class="section show" id="sec-movies">
+      <div class="sec-header">
+        <div class="sec-title">Кино жагсаалт<small>Movie хүснэгт</small></div>
+        <div class="total-badge" id="badge-movies">...</div>
+      </div>
+      <div class="toolbar">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input id="search-movies" placeholder="Хайх: кино нэр, ID, найруулагч..." oninput="doSearch('movies')"/>
+          <button class="search-clear" id="sclear-movies" onclick="clearSearch('movies')">✕</button>
+        </div>
+        <button class="btn-add" onclick="openModal('movie-add')">＋ Нэмэх</button>
+      </div>
+      <div class="search-info" id="sinfo-movies"></div>
+      <div class="card"><div class="table-scroll">
+        <table><thead><tr><th>#</th><th>Movie ID</th><th>Кино нэр</th><th>Он</th><th>Найруулагч</th><th>Үйлдэл</th></tr></thead>
+        <tbody id="tb-movies"><tr class="t-loading"><td colspan="6"><span class="spin"></span>Ачааллаж байна...</td></tr></tbody></table>
+      </div></div>
+    </div>
+
+    <!-- REVIEWERS -->
+    <div class="section" id="sec-reviewers">
+      <div class="sec-header">
+        <div class="sec-title">Reviewer жагсаалт<small>Reviewer хүснэгт</small></div>
+        <div class="total-badge" id="badge-reviewers">...</div>
+      </div>
+      <div class="toolbar">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input id="search-reviewers" placeholder="Хайх: нэр, ID, и-мэйл..." oninput="doSearch('reviewers')"/>
+          <button class="search-clear" id="sclear-reviewers" onclick="clearSearch('reviewers')">✕</button>
+        </div>
+        <button class="btn-add" onclick="openModal('reviewer-add')">＋ Нэмэх</button>
+      </div>
+      <div class="search-info" id="sinfo-reviewers"></div>
+      <div class="card"><div class="table-scroll">
+        <table><thead><tr><th>#</th><th>Reviewer ID</th><th>Нэр</th><th>И-мэйл</th><th>Огноо</th><th>Үйлдэл</th></tr></thead>
+        <tbody id="tb-reviewers"><tr class="t-loading"><td colspan="6"><span class="spin"></span>Ачааллаж байна...</td></tr></tbody></table>
+      </div></div>
+    </div>
+
+    <!-- RATINGS -->
+    <div class="section" id="sec-ratings">
+      <div class="sec-header">
+        <div class="sec-title">Үнэлгээ<small>Rating хүснэгт</small></div>
+        <div class="total-badge" id="badge-ratings">...</div>
+      </div>
+      <div class="toolbar">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input id="search-ratings" placeholder="Хайх: кино нэр, reviewer..." oninput="doSearch('ratings')"/>
+          <button class="search-clear" id="sclear-ratings" onclick="clearSearch('ratings')">✕</button>
+        </div>
+        <button class="btn-add" onclick="openModal('rating-add')">＋ Нэмэх</button>
+      </div>
+      <div class="search-info" id="sinfo-ratings"></div>
+      <div class="card"><div class="table-scroll">
+        <table><thead><tr><th>#</th><th>Кино ID</th><th>Кино нэр</th><th>Reviewer</th><th>Одоо</th><th>Огноо</th><th>Үйлдэл</th></tr></thead>
+        <tbody id="tb-ratings"><tr class="t-loading"><td colspan="7"><span class="spin"></span>Ачааллаж байна...</td></tr></tbody></table>
+      </div></div>
+    </div>
+
+    <!-- VIEWERS -->
+    <div class="section" id="sec-viewers">
+      <div class="sec-header">
+        <div class="sec-title">Үзэгчид<small>Viewer хүснэгт</small></div>
+        <div class="total-badge" id="badge-viewers">...</div>
+      </div>
+      <div class="toolbar">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input id="search-viewers" placeholder="Хайх: кино нэр, reviewer..." oninput="doSearch('viewers')"/>
+          <button class="search-clear" id="sclear-viewers" onclick="clearSearch('viewers')">✕</button>
+        </div>
+        <button class="btn-add" onclick="openModal('viewer-add')">＋ Нэмэх</button>
+      </div>
+      <div class="search-info" id="sinfo-viewers"></div>
+      <div class="card"><div class="table-scroll">
+        <table><thead><tr><th>#</th><th>Кино ID</th><th>Кино нэр</th><th>Reviewer</th><th>Үзсэн огноо</th><th>Үйлдэл</th></tr></thead>
+        <tbody id="tb-viewers"><tr class="t-loading"><td colspan="6"><span class="spin"></span>Ачааллаж байна...</td></tr></tbody></table>
+      </div></div>
+    </div>
+
+    <!-- COMMENTS -->
+    <div class="section" id="sec-comments">
+      <div class="sec-header">
+        <div class="sec-title">Сэтгэгдэл<small>Comments хүснэгт</small></div>
+        <div class="total-badge" id="badge-comments">...</div>
+      </div>
+      <div class="toolbar">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input id="search-comments" placeholder="Хайх: кино нэр, сэтгэгдэл..." oninput="doSearch('comments')"/>
+          <button class="search-clear" id="sclear-comments" onclick="clearSearch('comments')">✕</button>
+        </div>
+        <button class="btn-add" onclick="openModal('comment-add')">＋ Нэмэх</button>
+      </div>
+      <div class="search-info" id="sinfo-comments"></div>
+      <div class="card"><div class="table-scroll">
+        <table><thead><tr><th>#</th><th>Кино ID</th><th>Кино нэр</th><th>Reviewer</th><th>Огноо</th><th>Сэтгэгдэл</th><th>Үйлдэл</th></tr></thead>
+        <tbody id="tb-comments"><tr class="t-loading"><td colspan="7"><span class="spin"></span>Ачааллаж байна...</td></tr></tbody></table>
+      </div></div>
+    </div>
+
+  </div>
+</div>
+
+<div class="footer">© 2025 GatewayIEC · Admin Dashboard</div>
+
+<!-- MODALS -->
+<div class="modal-bg" id="modal-movie-add"><div class="modal">
+  <h3>🎬 Кино нэмэх</h3>
+  <div class="form-row"><label>Movie ID</label><input id="m-id" placeholder="M107"/></div>
+  <div class="form-row"><label>Кино нэр</label><input id="m-name" placeholder="Inception"/></div>
+  <div class="form-row"><label>Он</label><input id="m-year" type="number" placeholder="2010"/></div>
+  <div class="form-row"><label>Найруулагч</label><input id="m-prod" placeholder="Christopher Nolan"/></div>
+  <div class="modal-btns"><button class="btn-cancel" onclick="closeModal('movie-add')">Болих</button><button class="btn-save" onclick="addMovie()">Хадгалах</button></div>
+</div></div>
+
+<div class="modal-bg" id="modal-movie-edit"><div class="modal">
+  <h3>✏️ Кино засах</h3>
+  <input type="hidden" id="me-id"/>
+  <div class="form-row"><label>Movie ID</label><input id="me-id-show" disabled style="opacity:0.5"/></div>
+  <div class="form-row"><label>Кино нэр</label><input id="me-name"/></div>
+  <div class="form-row"><label>Он</label><input id="me-year" type="number"/></div>
+  <div class="form-row"><label>Найруулагч</label><input id="me-prod"/></div>
+  <div class="modal-btns"><button class="btn-cancel" onclick="closeModal('movie-edit')">Болих</button><button class="btn-save" onclick="editMovie()">Хадгалах</button></div>
+</div></div>
+
+<div class="modal-bg" id="modal-reviewer-add"><div class="modal">
+  <h3>👤 Reviewer нэмэх</h3>
+  <div class="form-row"><label>Reviewer ID</label><input id="r-id" placeholder="R106"/></div>
+  <div class="form-row"><label>Нэр</label><input id="r-name" placeholder="John Doe"/></div>
+  <div class="form-row"><label>И-мэйл</label><input id="r-email" placeholder="john@gmail.com"/></div>
+  <div class="form-row"><label>Нууц үг</label><input id="r-pass" type="password" placeholder="password"/></div>
+  <div class="form-row"><label>Огноо</label><input id="r-date" type="date"/></div>
+  <div class="modal-btns"><button class="btn-cancel" onclick="closeModal('reviewer-add')">Болих</button><button class="btn-save" onclick="addReviewer()">Хадгалах</button></div>
+</div></div>
+
+<div class="modal-bg" id="modal-reviewer-edit"><div class="modal">
+  <h3>✏️ Reviewer засах</h3>
+  <input type="hidden" id="re-id"/>
+  <div class="form-row"><label>Reviewer ID</label><input id="re-id-show" disabled style="opacity:0.5"/></div>
+  <div class="form-row"><label>Нэр</label><input id="re-name"/></div>
+  <div class="form-row"><label>И-мэйл</label><input id="re-email"/></div>
+  <div class="form-row"><label>Огноо</label><input id="re-date" type="date"/></div>
+  <div class="modal-btns"><button class="btn-cancel" onclick="closeModal('reviewer-edit')">Болих</button><button class="btn-save" onclick="editReviewer()">Хадгалах</button></div>
+</div></div>
+
+<div class="modal-bg" id="modal-rating-add"><div class="modal">
+  <h3>⭐ Үнэлгээ нэмэх</h3>
+  <div class="form-row"><label>Кино ID</label><input id="ra-mid" placeholder="M101"/></div>
+  <div class="form-row"><label>Reviewer ID</label><input id="ra-rid" placeholder="R101"/></div>
+  <div class="form-row"><label>Одоо (1–5)</label><input id="ra-stars" type="number" min="1" max="5" placeholder="4"/></div>
+  <div class="form-row"><label>Огноо</label><input id="ra-date" type="date"/></div>
+  <div class="modal-btns"><button class="btn-cancel" onclick="closeModal('rating-add')">Болих</button><button class="btn-save" onclick="addRating()">Хадгалах</button></div>
+</div></div>
+
+<div class="modal-bg" id="modal-rating-edit"><div class="modal">
+  <h3>✏️ Үнэлгээ засах</h3>
+  <input type="hidden" id="re2-mid"/><input type="hidden" id="re2-rid"/>
+  <div class="form-row"><label>Кино ID</label><input id="re2-mid-show" disabled style="opacity:0.5"/></div>
+  <div class="form-row"><label>Reviewer ID</label><input id="re2-rid-show" disabled style="opacity:0.5"/></div>
+  <div class="form-row"><label>Одоо (1–5)</label><input id="re2-stars" type="number" min="1" max="5"/></div>
+  <div class="form-row"><label>Огноо</label><input id="re2-date" type="date"/></div>
+  <div class="modal-btns"><button class="btn-cancel" onclick="closeModal('rating-edit')">Болих</button><button class="btn-save" onclick="editRating()">Хадгалах</button></div>
+</div></div>
+
+<div class="modal-bg" id="modal-viewer-add"><div class="modal">
+  <h3>👁 Viewer нэмэх</h3>
+  <div class="form-row"><label>Кино ID</label><input id="vi-mid" placeholder="M101"/></div>
+  <div class="form-row"><label>Reviewer ID</label><input id="vi-rid" placeholder="R101"/></div>
+  <div class="form-row"><label>Үзсэн огноо</label><input id="vi-date" type="date"/></div>
+  <div class="modal-btns"><button class="btn-cancel" onclick="closeModal('viewer-add')">Болих</button><button class="btn-save" onclick="addViewer()">Хадгалах</button></div>
+</div></div>
+
+<div class="modal-bg" id="modal-comment-add"><div class="modal">
+  <h3>💬 Сэтгэгдэл нэмэх</h3>
+  <div class="form-row"><label>Кино ID</label><input id="co-mid" placeholder="M101"/></div>
+  <div class="form-row"><label>Reviewer ID</label><input id="co-rid" placeholder="R101"/></div>
+  <div class="form-row"><label>Огноо</label><input id="co-date" type="date"/></div>
+  <div class="form-row"><label>Сэтгэгдэл</label><input id="co-text" placeholder="Nice!"/></div>
+  <div class="modal-btns"><button class="btn-cancel" onclick="closeModal('comment-add')">Болих</button><button class="btn-save" onclick="addComment()">Хадгалах</button></div>
+</div></div>
+
+<div class="modal-bg" id="modal-comment-edit"><div class="modal">
+  <h3>✏️ Сэтгэгдэл засах</h3>
+  <input type="hidden" id="ce-mid"/><input type="hidden" id="ce-rid"/>
+  <div class="form-row"><label>Кино ID</label><input id="ce-mid-show" disabled style="opacity:0.5"/></div>
+  <div class="form-row"><label>Reviewer ID</label><input id="ce-rid-show" disabled style="opacity:0.5"/></div>
+  <div class="form-row"><label>Огноо</label><input id="ce-date" type="date"/></div>
+  <div class="form-row"><label>Сэтгэгдэл</label><input id="ce-text"/></div>
+  <div class="modal-btns"><button class="btn-cancel" onclick="closeModal('comment-edit')">Болих</button><button class="btn-save" onclick="editComment()">Хадгалах</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+if (localStorage.getItem("role") !== "admin") { alert("Хандах эрхгүй!"); window.location.href = "login.html"; }
+
+// ── Data cache
+const cache = { movies:[], reviewers:[], ratings:[], viewers:[], comments:[] };
+
+// ── Helpers
+function showSec(name, btn) {
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('show'));
+  btn.classList.add('active');
+  document.getElementById('sec-'+name).classList.add('show');
+}
+function logout() { localStorage.removeItem("role"); window.location.href="login.html"; }
+function safeVal(v) { return (v===null||v===undefined||String(v)==='null') ? '' : String(v); }
+function fmt(v) { return safeVal(v) ? safeVal(v) : '<span class="t-null">—</span>'; }
+function starsHtml(n) { if(!n) return '<span class="t-null">—</span>'; return '<span class="stars">'+'★'.repeat(n)+'☆'.repeat(5-n)+'</span> '+n+'/5'; }
+function openModal(id) { document.getElementById('modal-'+id).classList.add('show'); }
+function closeModal(id) { document.getElementById('modal-'+id).classList.remove('show'); }
+
+let toastT;
+function toast(msg, type='success') {
+  const t=document.getElementById('toast'); t.textContent=msg; t.className='toast '+type; t.style.display='block';
+  clearTimeout(toastT); toastT=setTimeout(()=>t.style.display='none',2800);
+}
+
+async function api(method, url, body) {
+  const opts={method, headers:{'Content-Type':'application/json'}};
+  if(body) opts.body=JSON.stringify(body);
+  return (await fetch(url,opts)).json();
+}
+
+// highlight match
+function hl(text, q) {
+  if(!q) return text;
+  const safe = q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  return String(text).replace(new RegExp(safe,'gi'), m=>`<mark>${m}</mark>`);
+}
+
+// ── Search
+function doSearch(name) {
+  const q = document.getElementById('search-'+name).value.trim();
+  document.getElementById('sclear-'+name).style.display = q ? 'block' : 'none';
+  renderTable(name, q);
+}
+
+function clearSearch(name) {
+  document.getElementById('search-'+name).value='';
+  document.getElementById('sclear-'+name).style.display='none';
+  renderTable(name, '');
+}
+
+function renderTable(name, q) {
+  const data = cache[name];
+  const lower = q.toLowerCase();
+  const filtered = q ? data.filter(r => JSON.stringify(r).toLowerCase().includes(lower)) : data;
+  const info = document.getElementById('sinfo-'+name);
+  if(q) {
+    info.innerHTML = `"<b>${q}</b>" — <b>${filtered.length}</b> үр дүн олдлоо`;
+  } else { info.innerHTML = ''; }
+
+  if(name==='movies') renderMovies(filtered, q);
+  else if(name==='reviewers') renderReviewers(filtered, q);
+  else if(name==='ratings') renderRatings(filtered, q);
+  else if(name==='viewers') renderViewers(filtered, q);
+  else if(name==='comments') renderComments(filtered, q);
+}
+
+// ══════════════ MOVIES ══════════════
+function renderMovies(data, q='') {
+  const tb=document.getElementById('tb-movies');
+  if(!data.length){ tb.innerHTML=`<tr class="t-empty"><td colspan="6">${q?'🔍 Хайлтад тохирох үр дүн олдсонгүй':'Өгөгдөл байхгүй'}</td></tr>`; return; }
+  tb.innerHTML=data.map((m,i)=>`<tr>
+    <td class="t-num">${i+1}</td>
+    <td class="t-id">${hl(m.id,q)}</td>
+    <td class="t-bold">${hl(m.name,q)}</td>
+    <td>${hl(safeVal(m.year)||'—',q)}</td>
+    <td>${hl(safeVal(m.producer)||'—',q)}</td>
+    <td>
+      <button class="btn-edit" onclick='openMovieEdit(${JSON.stringify(m)})'>✏️ Засах</button>
+      <button class="btn-del" onclick="delMovie('${m.id}')">🗑 Устгах</button>
+    </td>
+  </tr>`).join('');
+}
+
+function loadMovies() {
+  fetch('/movies').then(r=>r.json()).then(data=>{
+    cache.movies=data;
+    document.getElementById('cnt-movies').textContent=data.length;
+    document.getElementById('badge-movies').textContent=data.length+' кино';
+    const q=document.getElementById('search-movies').value.trim();
+    renderTable('movies',q);
+  }).catch(()=>{ document.getElementById('tb-movies').innerHTML='<tr class="t-loading"><td colspan="6">⚠️ Алдаа гарлаа</td></tr>'; });
+}
+
+function addMovie() {
+  const id=document.getElementById('m-id').value.trim(), name=document.getElementById('m-name').value.trim(),
+        year=document.getElementById('m-year').value, prod=document.getElementById('m-prod').value.trim();
+  if(!id||!name) return toast('ID болон нэр оруулна уу','error');
+  api('POST','/movies',{id,name,year:year||null,producer:prod||null}).then(d=>{
+    if(d.success){closeModal('movie-add');['m-id','m-name','m-year','m-prod'].forEach(x=>document.getElementById(x).value='');loadMovies();toast('Кино нэмэгдлээ ✓');}
+    else toast('Алдаа: '+d.error,'error');
+  });
+}
+
+function openMovieEdit(m) {
+  document.getElementById('me-id').value=m.id;
+  document.getElementById('me-id-show').value=m.id;
+  document.getElementById('me-name').value=m.name;
+  document.getElementById('me-year').value=safeVal(m.year);
+  document.getElementById('me-prod').value=safeVal(m.producer);
+  openModal('movie-edit');
+}
+
+function editMovie() {
+  const id=document.getElementById('me-id').value, name=document.getElementById('me-name').value.trim(),
+        year=document.getElementById('me-year').value, prod=document.getElementById('me-prod').value.trim();
+  api('PUT','/movies/'+id,{name,year:year||null,producer:prod||null}).then(d=>{
+    if(d.success){closeModal('movie-edit');loadMovies();toast('Засагдлаа ✓');} else toast('Алдаа: '+d.error,'error');
+  });
+}
+
+function delMovie(id) {
+  if(!confirm(id+' кинийг устгах уу?')) return;
+  api('DELETE','/movies/'+id).then(d=>{
+    if(d.success){loadMovies();toast('Устгагдлаа ✓');} else toast('Алдаа: '+d.error,'error');
+  });
+}
+
+// ══════════════ REVIEWERS ══════════════
+function renderReviewers(data, q='') {
+  const tb=document.getElementById('tb-reviewers');
+  if(!data.length){tb.innerHTML=`<tr class="t-empty"><td colspan="6">${q?'🔍 Хайлтад тохирох үр дүн олдсонгүй':'Өгөгдөл байхгүй'}</td></tr>`;return;}
+  tb.innerHTML=data.map((r,i)=>`<tr>
+    <td class="t-num">${i+1}</td>
+    <td class="t-id">${hl(r.id,q)}</td>
+    <td class="t-bold">${hl(r.name,q)}</td>
+    <td class="t-email">${hl(r.email,q)}</td>
+    <td>${hl(safeVal(r.date)||'—',q)}</td>
+    <td>
+      <button class="btn-edit" onclick='openReviewerEdit(${JSON.stringify(r)})'>✏️ Засах</button>
+      <button class="btn-del" onclick="delReviewer('${r.id}')">🗑 Устгах</button>
+    </td>
+  </tr>`).join('');
+}
+
+function loadReviewers() {
+  fetch('/reviewers').then(r=>r.json()).then(data=>{
+    cache.reviewers=data;
+    document.getElementById('cnt-reviewers').textContent=data.length;
+    document.getElementById('badge-reviewers').textContent=data.length+' хүн';
+    const q=document.getElementById('search-reviewers').value.trim();
+    renderTable('reviewers',q);
+  }).catch(()=>{ document.getElementById('tb-reviewers').innerHTML='<tr class="t-loading"><td colspan="6">⚠️ Алдаа гарлаа</td></tr>'; });
+}
+
+function addReviewer() {
+  const id=document.getElementById('r-id').value.trim(), name=document.getElementById('r-name').value.trim(),
+        email=document.getElementById('r-email').value.trim(), pass=document.getElementById('r-pass').value,
+        date=document.getElementById('r-date').value;
+  if(!id||!name) return toast('ID болон нэр оруулна уу','error');
+  api('POST','/reviewers',{id,name,email:email||null,pass:pass||null,date:date||null}).then(d=>{
+    if(d.success){closeModal('reviewer-add');['r-id','r-name','r-email','r-pass','r-date'].forEach(x=>document.getElementById(x).value='');loadReviewers();toast('Reviewer нэмэгдлээ ✓');}
+    else toast('Алдаа: '+d.error,'error');
+  });
+}
+
+function openReviewerEdit(r) {
+  document.getElementById('re-id').value=r.id;
+  document.getElementById('re-id-show').value=r.id;
+  document.getElementById('re-name').value=r.name;
+  document.getElementById('re-email').value=r.email;
+  document.getElementById('re-date').value=safeVal(r.date);
+  openModal('reviewer-edit');
+}
+
+function editReviewer() {
+  const id=document.getElementById('re-id').value, name=document.getElementById('re-name').value.trim(),
+        email=document.getElementById('re-email').value.trim(), date=document.getElementById('re-date').value;
+  api('PUT','/reviewers/'+id,{name,email:email||null,date:date||null}).then(d=>{
+    if(d.success){closeModal('reviewer-edit');loadReviewers();toast('Засагдлаа ✓');} else toast('Алдаа: '+d.error,'error');
+  });
+}
+
+function delReviewer(id) {
+  if(!confirm(id+' reviewer устгах уу?')) return;
+  api('DELETE','/reviewers/'+id).then(d=>{
+    if(d.success){loadReviewers();toast('Устгагдлаа ✓');} else toast('Алдаа: '+d.error,'error');
+  });
+}
+
+// ══════════════ RATINGS ══════════════
+function renderRatings(data, q='') {
+  const tb=document.getElementById('tb-ratings');
+  if(!data.length){tb.innerHTML=`<tr class="t-empty"><td colspan="7">${q?'🔍 Хайлтад тохирох үр дүн олдсонгүй':'Өгөгдөл байхгүй'}</td></tr>`;return;}
+  tb.innerHTML=data.map((r,i)=>`<tr>
+    <td class="t-num">${i+1}</td>
+    <td class="t-id">${hl(r.movieID,q)}</td>
+    <td class="t-bold">${hl(safeVal(r.movieName),q)}</td>
+    <td>${hl(safeVal(r.reviewerName),q)}</td>
+    <td>${starsHtml(r.stars)}</td>
+    <td>${hl(safeVal(r.date)||'—',q)}</td>
+    <td>
+      <button class="btn-edit" onclick='openRatingEdit(${JSON.stringify(r)})'>✏️ Засах</button>
+      <button class="btn-del" onclick="delRating('${r.movieID}','${r.reviewerID}')">🗑 Устгах</button>
+    </td>
+  </tr>`).join('');
+}
+
+function loadRatings() {
+  fetch('/ratings').then(r=>r.json()).then(data=>{
+    cache.ratings=data;
+    document.getElementById('cnt-ratings').textContent=data.length;
+    document.getElementById('badge-ratings').textContent=data.length+' үнэлгээ';
+    const q=document.getElementById('search-ratings').value.trim();
+    renderTable('ratings',q);
+  }).catch(()=>{ document.getElementById('tb-ratings').innerHTML='<tr class="t-loading"><td colspan="7">⚠️ Алдаа гарлаа</td></tr>'; });
+}
+
+function addRating() {
+  const mid=document.getElementById('ra-mid').value.trim(), rid=document.getElementById('ra-rid').value.trim(),
+        stars=document.getElementById('ra-stars').value, date=document.getElementById('ra-date').value;
+  if(!mid||!rid) return toast('Кино ID болон Reviewer ID оруулна уу','error');
+  api('POST','/ratings',{movieID:mid,reviewerID:rid,stars:stars||null,date:date||null}).then(d=>{
+    if(d.success){closeModal('rating-add');['ra-mid','ra-rid','ra-stars','ra-date'].forEach(x=>document.getElementById(x).value='');loadRatings();toast('Үнэлгээ нэмэгдлээ ✓');}
+    else toast('Алдаа: '+d.error,'error');
+  });
+}
+
+function openRatingEdit(r) {
+  document.getElementById('re2-mid').value=r.movieID;
+  document.getElementById('re2-rid').value=r.reviewerID;
+  document.getElementById('re2-mid-show').value=r.movieID;
+  document.getElementById('re2-rid-show').value=r.reviewerID;
+  document.getElementById('re2-stars').value=safeVal(r.stars);
+  document.getElementById('re2-date').value=safeVal(r.date);
+  openModal('rating-edit');
+}
+
+function editRating() {
+  const mid=document.getElementById('re2-mid').value, rid=document.getElementById('re2-rid').value,
+        s=document.getElementById('re2-stars').value, date=document.getElementById('re2-date').value;
+  api('PUT',`/ratings/${mid}/${rid}`,{stars:s||null,date:date||null}).then(d=>{
+    if(d.success){closeModal('rating-edit');loadRatings();toast('Засагдлаа ✓');} else toast('Алдаа: '+d.error,'error');
+  });
+}
+
+function delRating(mid,rid) {
+  if(!confirm('Устгах уу?')) return;
+  api('DELETE',`/ratings/${mid}/${rid}`).then(d=>{
+    if(d.success){loadRatings();toast('Устгагдлаа ✓');} else toast('Алдаа: '+d.error,'error');
+  });
+}
+
+// ══════════════ VIEWERS ══════════════
+function renderViewers(data, q='') {
+  const tb=document.getElementById('tb-viewers');
+  if(!data.length){tb.innerHTML=`<tr class="t-empty"><td colspan="6">${q?'🔍 Хайлтад тохирох үр дүн олдсонгүй':'Өгөгдөл байхгүй'}</td></tr>`;return;}
+  tb.innerHTML=data.map((v,i)=>`<tr>
+    <td class="t-num">${i+1}</td>
+    <td class="t-id">${hl(v.movieID,q)}</td>
+    <td class="t-bold">${hl(safeVal(v.movieName),q)}</td>
+    <td>${hl(safeVal(v.reviewerName),q)}</td>
+    <td>${hl(safeVal(v.date)||'—',q)}</td>
+    <td><button class="btn-del" onclick="delViewer('${v.movieID}','${v.reviewerID}')">🗑 Устгах</button></td>
+  </tr>`).join('');
+}
+
+function loadViewers() {
+  fetch('/viewers').then(r=>r.json()).then(data=>{
+    cache.viewers=data;
+    document.getElementById('cnt-viewers').textContent=data.length;
+    document.getElementById('badge-viewers').textContent=data.length+' бичлэг';
+    const q=document.getElementById('search-viewers').value.trim();
+    renderTable('viewers',q);
+  }).catch(()=>{ document.getElementById('tb-viewers').innerHTML='<tr class="t-loading"><td colspan="6">⚠️ Алдаа гарлаа</td></tr>'; });
+}
+
+function addViewer() {
+  const mid=document.getElementById('vi-mid').value.trim(), rid=document.getElementById('vi-rid').value.trim(), date=document.getElementById('vi-date').value;
+  if(!mid||!rid) return toast('Кино ID болон Reviewer ID оруулна уу','error');
+  api('POST','/viewers',{movieID:mid,reviewerID:rid,date:date||null}).then(d=>{
+    if(d.success){closeModal('viewer-add');['vi-mid','vi-rid','vi-date'].forEach(x=>document.getElementById(x).value='');loadViewers();toast('Нэмэгдлээ ✓');}
+    else toast('Алдаа: '+d.error,'error');
+  });
+}
+
+function delViewer(mid,rid) {
+  if(!confirm('Устгах уу?')) return;
+  api('DELETE',`/viewers/${mid}/${rid}`).then(d=>{
+    if(d.success){loadViewers();toast('Устгагдлаа ✓');} else toast('Алдаа: '+d.error,'error');
+  });
+}
+
+// ══════════════ COMMENTS ══════════════
+function renderComments(data, q='') {
+  const tb=document.getElementById('tb-comments');
+  if(!data.length){tb.innerHTML=`<tr class="t-empty"><td colspan="7">${q?'🔍 Хайлтад тохирох үр дүн олдсонгүй':'Өгөгдөл байхгүй'}</td></tr>`;return;}
+  tb.innerHTML=data.map((c,i)=>`<tr>
+    <td class="t-num">${i+1}</td>
+    <td class="t-id">${hl(c.movieID,q)}</td>
+    <td class="t-bold">${hl(safeVal(c.movieName),q)}</td>
+    <td>${hl(safeVal(c.reviewerName),q)}</td>
+    <td>${hl(safeVal(c.date)||'—',q)}</td>
+    <td>${hl(safeVal(c.comment)||'—',q)}</td>
+    <td>
+      <button class="btn-edit" onclick='openCommentEdit(${JSON.stringify(c)})'>✏️ Засах</button>
+      <button class="btn-del" onclick="delComment('${c.movieID}','${c.reviewerID}')">🗑 Устгах</button>
+    </td>
+  </tr>`).join('');
+}
+
+function loadComments() {
+  fetch('/comments').then(r=>r.json()).then(data=>{
+    cache.comments=data;
+    document.getElementById('cnt-comments').textContent=data.length;
+    document.getElementById('badge-comments').textContent=data.length+' сэтгэгдэл';
+    const q=document.getElementById('search-comments').value.trim();
+    renderTable('comments',q);
+  }).catch(()=>{ document.getElementById('tb-comments').innerHTML='<tr class="t-loading"><td colspan="7">⚠️ Алдаа гарлаа</td></tr>'; });
+}
+
+function addComment() {
+  const mid=document.getElementById('co-mid').value.trim(), rid=document.getElementById('co-rid').value.trim(),
+        date=document.getElementById('co-date').value, comment=document.getElementById('co-text').value.trim();
+  if(!mid||!rid) return toast('Кино ID болон Reviewer ID оруулна уу','error');
+  api('POST','/comments',{movieID:mid,reviewerID:rid,date:date||null,comment:comment||null}).then(d=>{
+    if(d.success){closeModal('comment-add');['co-mid','co-rid','co-date','co-text'].forEach(x=>document.getElementById(x).value='');loadComments();toast('Сэтгэгдэл нэмэгдлээ ✓');}
+    else toast('Алдаа: '+d.error,'error');
+  });
+}
+
+function openCommentEdit(c) {
+  document.getElementById('ce-mid').value=c.movieID;
+  document.getElementById('ce-rid').value=c.reviewerID;
+  document.getElementById('ce-mid-show').value=c.movieID;
+  document.getElementById('ce-rid-show').value=c.reviewerID;
+  document.getElementById('ce-date').value=safeVal(c.date);
+  document.getElementById('ce-text').value=safeVal(c.comment);
+  openModal('comment-edit');
+}
+
+function editComment() {
+  const mid=document.getElementById('ce-mid').value, rid=document.getElementById('ce-rid').value,
+        date=document.getElementById('ce-date').value, comment=document.getElementById('ce-text').value.trim();
+  api('PUT',`/comments/${mid}/${rid}`,{comment:comment||null,date:date||null}).then(d=>{
+    if(d.success){closeModal('comment-edit');loadComments();toast('Засагдлаа ✓');} else toast('Алдаа: '+d.error,'error');
+  });
+}
+
+function delComment(mid,rid) {
+  if(!confirm('Устгах уу?')) return;
+  api('DELETE',`/comments/${mid}/${rid}`).then(d=>{
+    if(d.success){loadComments();toast('Устгагдлаа ✓');} else toast('Алдаа: '+d.error,'error');
+  });
+}
+
+// ── Load all on start
+loadMovies(); loadReviewers(); loadRatings(); loadViewers(); loadComments();
+</script>
+</body>
+</html>

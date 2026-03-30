@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Gateway IEC — Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; font-family: 'Outfit', sans-serif; overflow: hidden; }
+ 
+    .bg {
+      position: fixed; inset: 0; z-index: 0;
+      background: url('image/background2.png') center/cover no-repeat;
+    }
+    .bg-overlay {
+      position: fixed; inset: 0; z-index: 1;
+      background: linear-gradient(180deg, rgba(10,20,40,0.42) 0%, rgba(10,20,40,0.12) 45%, rgba(10,20,40,0.50) 100%);
+    }
+ 
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      height: 62px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 48px;
+      background: rgba(10,20,40,0.35);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.09);
+    }
+    .nav-logo {
+      font-size: 20px; font-weight: 800; color: #fff;
+      text-decoration: none; letter-spacing: 0.5px;
+    }
+    .nav-links { display: flex; gap: 4px; list-style: none; }
+    .nav-links a {
+      padding: 7px 18px; border-radius: 6px;
+      font-size: 14.5px; font-weight: 500;
+      color: rgba(255,255,255,0.82); text-decoration: none;
+      transition: color 0.2s, background 0.2s;
+    }
+    .nav-links a:hover { color: #fff; }
+    .nav-links a.active { color: #fff; padding-bottom: 4px; border-bottom: 2px solid #fff; border-radius: 0; }
+    .nav-btns { display: flex; gap: 10px; }
+    .nbtn {
+      padding: 8px 24px; border-radius: 50px;
+      font-family: 'Outfit', sans-serif; font-size: 13.5px; font-weight: 600;
+      cursor: pointer; text-decoration: none;
+      border: 1.5px solid rgba(255,255,255,0.55);
+      color: #fff; background: rgba(255,255,255,0.13);
+      transition: background 0.2s;
+    }
+    .nbtn:hover { background: rgba(255,255,255,0.24); }
+ 
+    .page {
+      position: relative; z-index: 10; height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding-top: 62px;
+    }
+ 
+    .login-area {
+      width: 100%; max-width: 490px; padding: 0 24px;
+      animation: up 0.5s cubic-bezier(.4,0,.2,1) both;
+    }
+    @keyframes up { from{opacity:0;transform:translateY(22px)} to{opacity:1;transform:translateY(0)} }
+ 
+    .hint { text-align: center; margin-bottom: 12px; font-size: 14px; color: rgba(255,255,255,0.80); }
+    .hint a { color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+ 
+    .login-title {
+      text-align: center; font-size: 40px; font-weight: 700;
+      color: #fff; margin-bottom: 26px; letter-spacing: -0.3px;
+      text-shadow: 0 2px 18px rgba(0,0,0,0.30);
+    }
+ 
+    .field { margin-bottom: 14px; }
+    .field-inner {
+      display: flex; align-items: center;
+      background: rgba(180,200,230,0.28);
+      border: 1.5px solid rgba(255,255,255,0.28);
+      border-radius: 50px;
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+    .field-inner:focus-within {
+      background: rgba(180,200,230,0.45);
+      border-color: rgba(255,255,255,0.65);
+      box-shadow: 0 0 0 4px rgba(255,255,255,0.10);
+    }
+    .field-inner.invalid {
+      border-color: rgba(255,100,100,0.70);
+      box-shadow: 0 0 0 4px rgba(255,80,80,0.10);
+      animation: shake 0.3s ease;
+    }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 30%{transform:translateX(-7px)} 70%{transform:translateX(7px)} }
+    .field-icon { width: 48px; text-align: center; font-size: 15px; color: rgba(255,255,255,0.70); flex-shrink: 0; }
+    .field-inner input {
+      flex: 1; padding: 14px 16px 14px 0;
+      background: none; border: none; outline: none;
+      font-family: 'Outfit', sans-serif; font-size: 15px; color: #fff;
+    }
+    .field-inner input::placeholder { color: rgba(255,255,255,0.60); }
+    .toggle-eye {
+      background: none; border: none; cursor: pointer;
+      padding: 0 18px; font-size: 16px;
+      color: rgba(255,255,255,0.50); transition: color 0.2s;
+    }
+    .toggle-eye:hover { color: rgba(255,255,255,0.90); }
+ 
+    .btn-signin {
+      width: 100%; padding: 14px;
+      background: rgba(180,200,230,0.30);
+      border: 1.5px solid rgba(255,255,255,0.45);
+      border-radius: 50px; backdrop-filter: blur(16px);
+      font-family: 'Outfit', sans-serif; font-size: 16px; font-weight: 700; color: #fff;
+      cursor: pointer; position: relative; overflow: hidden;
+      transition: background 0.2s, border-color 0.2s, transform 0.15s, box-shadow 0.2s;
+    }
+    .btn-signin:hover {
+      background: rgba(180,200,230,0.50); border-color: rgba(255,255,255,0.70);
+      transform: translateY(-1px); box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+    }
+    .btn-signin:active { transform: translateY(0); }
+    .btn-signin.loading .btn-text { opacity: 0; }
+    .btn-signin.loading::after {
+      content:''; position:absolute; top:50%; left:50%;
+      width:20px; height:20px; margin:-10px 0 0 -10px;
+      border:2px solid rgba(255,255,255,0.30); border-top-color:#fff;
+      border-radius:50%; animation:spin 0.7s linear infinite;
+    }
+    @keyframes spin { to{transform:rotate(360deg)} }
+    .ripple {
+      position:absolute; border-radius:50%;
+      background:rgba(255,255,255,0.18);
+      transform:scale(0); animation:rip 0.55s linear; pointer-events:none;
+    }
+    @keyframes rip { to{transform:scale(5);opacity:0} }
+ 
+    .bottom-row {
+      display: flex; align-items: center; justify-content: space-between;
+      margin: 12px 6px 0;
+    }
+    .check-label { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: rgba(255,255,255,0.78); cursor: pointer; }
+    .check-label input { accent-color: #fff; width:15px; height:15px; cursor:pointer; }
+    .forgot { font-size: 13.5px; color: rgba(255,255,255,0.78); text-decoration: none; transition: color 0.2s; }
+    .forgot:hover { color: #fff; text-decoration: underline; }
+ 
+    .form-msg { margin-top: 12px; text-align: center; font-size: 13px; color: rgba(255,150,150,0.95); min-height: 18px; }
+ 
+    .success-screen {
+      display: none; position: fixed; inset: 0; z-index: 200;
+      background: rgba(10,20,40,0.78); backdrop-filter: blur(10px);
+      flex-direction: column; align-items: center; justify-content: center;
+      animation: fadeIn 0.3s ease;
+    }
+    .success-screen.show { display: flex; }
+    @keyframes fadeIn { from{opacity:0}to{opacity:1} }
+    .check-ring {
+      width:72px; height:72px; border-radius:50%;
+      border:3px solid rgba(140,200,255,0.45);
+      display:flex; align-items:center; justify-content:center;
+      margin-bottom:18px; animation:pop 0.4s cubic-bezier(.175,.885,.32,1.275);
+    }
+    @keyframes pop { from{transform:scale(0)}to{transform:scale(1)} }
+    .check-ring svg {
+      width:34px; height:34px; stroke:#8cc8ff; stroke-width:2.5;
+      fill:none; stroke-linecap:round; stroke-linejoin:round;
+      stroke-dasharray:40; stroke-dashoffset:40;
+      animation:draw 0.4s ease 0.3s forwards;
+    }
+    @keyframes draw { to{stroke-dashoffset:0} }
+    .s-title { font-size:22px; font-weight:700; color:#fff; margin-bottom:6px; }
+    .s-sub   { font-size:14px; color:rgba(255,255,255,0.55); }
+ 
+    .footer {
+      position:fixed; bottom:14px; left:0; right:0; z-index:20;
+      text-align:center; font-size:12px; color:rgba(255,255,255,0.40);
+    }
+    .footer a { color:rgba(255,255,255,0.50); text-decoration:none; }
+    .footer a:hover { color:#fff; }
+ 
+    @media(max-width:600px){
+      nav { padding:0 16px; }
+      .nav-links { display:none; }
+      .login-title { font-size:30px; }
+    }
+  </style>
+</head>
+<body>
+ 
+<div class="bg"></div>
+<div class="bg-overlay"></div>
+ 
+<nav>
+  <a href="https://www.gatewayiec.org/" class="nav-logo" target="_blank">Gateway</a>
+  <ul class="nav-links">
+    <li><a href="#">Home</a></li>
+    <li><a href="#" class="active">Blog</a></li>
+    <li><a href="#">Services</a></li>
+    <li><a href="#">About</a></li>
+  </ul>
+  <div class="nav-btns">
+    <a href="#" class="nbtn">Sign In</a>
+    <a href="#" class="nbtn">Sign Up</a>
+  </div>
+</nav>
+ 
+<div class="page">
+  <div class="login-area">
+ 
+    <div class="hint">Don't have an account? <a href="#">Sign Up</a></div>
+    <div class="login-title">Login</div>
+ 
+    <div class="field">
+      <div class="field-inner" id="fi-user">
+        <span class="field-icon">👤</span>
+        <input type="text" id="f-user" placeholder="Username or Email" autocomplete="username"/>
+      </div>
+    </div>
+ 
+    <div class="field">
+      <div class="field-inner" id="fi-pass">
+        <span class="field-icon">🔒</span>
+        <input type="password" id="f-pass" placeholder="Password" autocomplete="current-password"/>
+        <button class="toggle-eye" onclick="togglePw()" tabindex="-1">👁</button>
+      </div>
+    </div>
+ 
+    <button class="btn-signin" id="btn-si" onclick="handleLogin(event)">
+      <span class="btn-text">Sign In</span>
+    </button>
+ 
+    <div class="bottom-row">
+      <label class="check-label">
+        <input type="checkbox"> Remember Me
+      </label>
+      <a href="#" class="forgot">Forgot password?</a>
+    </div>
+ 
+    <p class="form-msg" id="form-msg"></p>
+  </div>
+</div>
+ 
+<div class="success-screen" id="sScreen">
+  <div class="check-ring">
+    <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+  </div>
+  <div class="s-title">Амжилттай нэвтэрлээ!</div>
+  <div class="s-sub">Шилжиж байна...</div>
+</div>
+ 
+<div class="footer">
+  © 2025 <a href="https://www.gatewayiec.org/" target="_blank">GatewayIEC</a> · Нууцлалын бодлого · Үйлчилгээний нөхцөл
+</div>
+ 
+<script>
+  function togglePw() {
+    const i = document.getElementById('f-pass');
+    i.type = i.type === 'password' ? 'text' : 'password';
+  }
+ 
+  function addRipple(btn, e) {
+    const r = btn.getBoundingClientRect(), s = Math.max(r.width, r.height);
+    const rip = document.createElement('span');
+    rip.className = 'ripple';
+    rip.style.cssText = `width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;
+    btn.appendChild(rip);
+    setTimeout(() => rip.remove(), 600);
+  }
+ 
+  function handleLogin(e) {
+    const btn = document.getElementById('btn-si');
+    if (e.clientX) addRipple(btn, e);
+ 
+    const user = document.getElementById('f-user').value.trim();
+    const pass = document.getElementById('f-pass').value.trim();
+    const msg  = document.getElementById('form-msg');
+    const fu   = document.getElementById('fi-user');
+    const fp   = document.getElementById('fi-pass');
+ 
+    msg.textContent = '';
+    fu.classList.remove('invalid');
+    fp.classList.remove('invalid');
+ 
+    let ok = true;
+    if (!user) { fu.classList.add('invalid'); ok = false; }
+    if (!pass) { fp.classList.add('invalid'); ok = false; }
+    if (!ok) return;
+ 
+    btn.classList.add('loading');
+ 
+    fetch('/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userName: user, password: pass })
+    })
+      .then(res => res.json())
+      .then(data => {
+  btn.classList.remove('loading');
+  if (data.success) {
+    localStorage.setItem("role", data.role);
+ 
+    document.getElementById('sScreen').classList.add('show');
+    setTimeout(() => {
+  localStorage.setItem("role", data.role);
+  if (data.role === "admin") {
+    window.location.href = "dashboard.html";
+  } else {
+    window.location.href = "mainPage.html";
+  }
+}, 2000);
+  } else {
+    msg.textContent = 'Username or password is incorrect!';
+    fu.classList.add('invalid');
+    fp.classList.add('invalid');
+  }
+})
+  }
+ 
+  document.addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(e); });
+</script>
+</body>
+</html>
